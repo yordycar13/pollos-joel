@@ -30,6 +30,13 @@ post-pago, y panel de administración para productos y cocina/caja.
 | `/admin/products`         | Fotos (Storage), precios y disponibilidad de productos  |
 | `/admin/orders`           | Caja confirma post-pagos · cocina avanza estados        |
 
+## Cambiar el logo
+
+Colocá tu archivo como `public/logo.jpg` (se sirve en `/logo.jpg`) y listo:
+el componente `src/components/Logo.jsx` lo detecta automáticamente en todo el sitio
+(inicio, menú, ticket de éxito y panel admin). Si el archivo no existe, se usa un
+emblema de respaldo y, como último recurso, un logo SVG propio.
+
 ## Reglas de negocio
 
 1. **Momento de pago**
