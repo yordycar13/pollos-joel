@@ -16,10 +16,10 @@ do $$ begin
   create type payment_method_enum   as enum ('qr', 'cash', 'card');
 exception when duplicate_object then null; end $$;
 do $$ begin
-  create type payment_status_enum   as enum ('unpaid', 'paid');
+  create type payment_status_enum   as enum ('unpaid', 'verifying', 'paid');
 exception when duplicate_object then null; end $$;
 do $$ begin
-  create type kitchen_status_enum   as enum ('pending', 'preparing', 'ready', 'delivered');
+  create type kitchen_status_enum   as enum ('pending', 'preparing', 'ready', 'delivered', 'cancelled');
 exception when duplicate_object then null; end $$;
 
 -- ---------- categories ----------
@@ -60,6 +60,8 @@ create table if not exists public.orders (
   order_number    serial unique not null,
   service_type    service_type_enum not null,
   table_number    int,
+  customer_name   text,
+  turn_number     int,
   customer_phone  text,
   customer_address text,
   payment_timing  payment_timing_enum not null default 'prepaid',
@@ -170,3 +172,18 @@ values
   ('p-refresco', 'c-bebidas', 'Refresco 1.5L', 'Bien helado, directo de la conservadora.', 15, null, true,true,true,true,true,true,true, false, false, 'Botella de 1.5 litros.'),
   ('p-limonada', 'c-bebidas', 'Limonada de la Casa 1L', 'Exprimida al momento, con hierbabuena.', 12, null, true,true,true,true,true,true,true, false, false, 'Jarra de 1 litro.')
 on conflict (id) do nothing;
+
+-- ============================================================
+-- COMPATIBILIDAD: si ya corriste la versión anterior de esta
+-- migration, estas líneas agregan lo nuevo sin romper nada.
+-- (en instalaciones nuevas no hacen nada porque ya existe)
+-- ============================================================
+do $$ begin
+  alter type payment_status_enum add value if not exists 'verifying';
+exception when others then null; end $$;
+do $$ begin
+  alter type kitchen_status_enum add value if not exists 'cancelled';
+exception when others then null; end $$;
+
+alter table public.orders add column if not exists customer_name text;
+alter table public.orders add column if not exists turn_number   int;

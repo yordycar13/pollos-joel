@@ -35,7 +35,17 @@ export const KITCHEN_LABELS = {
   preparing: "En cocina",
   ready: "Listo",
   delivered: "Entregado",
+  cancelled: "Anulado",
 };
+
+export const PAYMENT_STATUS_LABELS = {
+  unpaid: "Pago pendiente en caja",
+  verifying: "QR por verificar en caja",
+  paid: "Pago verificado",
+};
+
+export const fmtTurn = (n) =>
+  `T-${String(n || 0).padStart(3, "0")}`;
 
 export const KITCHEN_FLOW = ["pending", "preparing", "ready", "delivered"];
 

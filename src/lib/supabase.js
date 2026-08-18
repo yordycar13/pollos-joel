@@ -66,6 +66,31 @@ export function resetDemoData() {
 
 const delay = () => wait(160);
 
+// ---------------- turno del día (T-001, T-002, ...) ----------------
+const dayKey = () => {
+  const d = new Date();
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(
+    d.getDate()
+  ).padStart(2, "0")}`;
+};
+
+async function nextTurnNumber(db) {
+  if (db) {
+    const start = new Date();
+    start.setHours(0, 0, 0, 0);
+    const { count, error } = await db
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", start.toISOString());
+    if (error) throw error;
+    return (count || 0) + 1;
+  }
+  const key = `pj_turn_${dayKey()}`;
+  const n = readLS(key, 0) + 1;
+  writeLS(key, n);
+  return n;
+}
+
 // ---------------- API pública ----------------
 
 export async function fetchMenu() {
@@ -131,6 +156,7 @@ export async function uploadProductImage(file) {
 export async function createOrder({
   service_type,
   table_number,
+  customer_name,
   customer_phone,
   customer_address,
   payment_timing,
@@ -139,16 +165,21 @@ export async function createOrder({
   items, // [{ product_id, quantity, unit_price, name }]
 }) {
   const total = items.reduce((s, it) => s + it.unit_price * it.quantity, 0);
-  const payment_status = payment_timing === "prepaid" ? "paid" : "unpaid";
-  const kitchen_status = payment_timing === "prepaid" ? "preparing" : "pending";
+  // Pre-pago por QR => "verifying": el pago existe pero caja debe
+  // validar el comprobante antes de soltar la comanda a cocina.
+  const payment_status = payment_timing === "prepaid" ? "verifying" : "unpaid";
+  const kitchen_status = "pending";
 
   const db = getSupabase();
+  const turn_number = await nextTurnNumber(db);
   if (db) {
     const { data: order, error } = await db
       .from("orders")
       .insert({
         service_type,
         table_number: table_number || null,
+        customer_name: customer_name || null,
+        turn_number,
         customer_phone: customer_phone || null,
         customer_address: customer_address || null,
         payment_timing,
@@ -182,6 +213,8 @@ export async function createOrder({
     order_number: seq,
     service_type,
     table_number: table_number || null,
+    customer_name: customer_name || null,
+    turn_number,
     customer_phone: customer_phone || null,
     customer_address: customer_address || null,
     payment_timing,
