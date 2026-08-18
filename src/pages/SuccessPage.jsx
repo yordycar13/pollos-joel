@@ -15,8 +15,8 @@ import {
   LogOut,
   QrCode,
   ShieldCheck,
-  X,
   Ban,
+  Lock,
 } from "lucide-react";
 import confetti from "canvas-confetti";
 import { getOrder } from "../lib/supabase";
@@ -36,8 +36,7 @@ function playChime(kind) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return;
     const ctx = new Ctx();
-    const notes =
-      kind === "listo" ? [660, 880, 1100] : [520, 780]; // turno: 2 tonos · listo: 3 tonos
+    const notes = kind === "listo" ? [660, 880, 1100] : [520, 780];
     notes.forEach((freq, i) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -148,6 +147,8 @@ export default function SuccessPage() {
   const [order, setOrder] = useState(null);
   const [state, setState] = useState("loading");
   const [notif, setNotif] = useState(null);
+  const [exitModal, setExitModal] = useState(false);
+  const [exitShake, setExitShake] = useState(false);
   const prev = useRef({ payment: null, kitchen: null });
 
   const turnText = useScramble(order ? fmtTurn(order.turn_number) : "T-000");
@@ -173,11 +174,7 @@ export default function SuccessPage() {
         const p = prev.current;
 
         // transición: pago verificado por caja => "es tu turno"
-        if (
-          !first &&
-          p.payment !== "paid" &&
-          o.payment_status === "paid"
-        ) {
+        if (!first && p.payment !== "paid" && o.payment_status === "paid") {
           playChime("turno");
           if (!prefersReducedMotion()) {
             confetti({
@@ -191,10 +188,10 @@ export default function SuccessPage() {
             type: "turno",
             msg:
               o.service_type === "mesa"
-                ? `¡Pago verificado! Tu pedido va en camino a tu mesa.`
+                ? "¡Pago verificado! Tu pedido va en camino a tu mesa."
                 : o.service_type === "delivery"
-                ? `¡Pago verificado! Tu pedido ya está en preparación.`
-                : `¡Es tu turno ${o.customer_name || ""}! Pasá por Caja con tu ticket.`,
+                ? "¡Pago verificado! Tu pedido ya está en preparación."
+                : `¡Es tu turno${o.customer_name ? `, ${o.customer_name}` : ""}! Pasá por Caja con tu ticket.`,
           });
         }
         // transición: pedido listo
@@ -206,10 +203,7 @@ export default function SuccessPage() {
           });
         }
 
-        prev.current = {
-          payment: o.payment_status,
-          kitchen: o.kitchen_status,
-        };
+        prev.current = { payment: o.payment_status, kitchen: o.kitchen_status };
         setOrder(o);
         setState("ready");
       } catch (e) {
@@ -245,7 +239,7 @@ export default function SuccessPage() {
     );
   }
 
-  if (state === "missing") {
+  if (state === "missing" || !order) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper px-4">
         <div className="flex max-w-sm flex-col items-center gap-4 rounded-xl border-2 border-line bg-cream p-8 text-center">
@@ -267,14 +261,25 @@ export default function SuccessPage() {
 
   const paid = order.payment_status === "paid";
   const verifying = order.payment_status === "verifying";
+  const unpaid = order.payment_status === "unpaid";
   const cancelled = order.kitchen_status === "cancelled";
   const current = cancelled ? -1 : stepIndex(order);
+  // Transacción pendiente => el cliente no puede salir hasta resolver su pago
+  const hasPending = !paid && !cancelled;
+
+  const handleExit = () => {
+    if (hasPending) {
+      setExitModal(true);
+      setExitShake(true);
+      setTimeout(() => setExitShake(false), 500);
+      return;
+    }
+    window.location.href = "/";
+  };
+
   const ServiceIcon =
-    order.service_type === "delivery"
-      ? Bike
-      : order.service_type === "pickup"
-      ? ShoppingBag
-      : UtensilsCrossed;
+    order.service_type === "delivery" ? Bike : order.service_type === "pickup" ? ShoppingBag : UtensilsCrossed;
+
   const when = new Date(order.created_at).toLocaleString("es-BO", {
     day: "2-digit",
     month: "2-digit",
@@ -287,63 +292,55 @@ export default function SuccessPage() {
     <div className="relative min-h-screen bg-paper py-10">
       <div className="halftone-red pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
 
-      {/* notificación con tono */}
+      {/* notificación de estado (turno / listo) */}
       {notif && (
-        <div className="animate-drop fixed inset-x-0 top-4 z-[80] flex justify-center px-4">
+        <div className="fixed inset-x-0 top-4 z-[80] flex justify-center px-4">
           <div
             role="status"
-            className={`flex max-w-md items-center gap-3 rounded-xl border-2 px-5 py-3.5 shadow-xl ${
-              notif.type === "turno"
-                ? "border-brand-red-deep bg-brand-yellow text-ink"
-                : "border-leaf bg-leaf-soft text-leaf"
+            className={`animate-drop flex max-w-md items-center gap-2.5 rounded-xl border-2 px-4 py-3 text-sm font-extrabold shadow-xl ${
+              notif.type === "listo"
+                ? "border-leaf bg-leaf-soft text-leaf"
+                : "border-brand-yellow-deep bg-brand-yellow text-ink"
             }`}
           >
-            <BellRing className="w-6 h-6 shrink-0 animate-flicker" />
-            <p className="text-sm font-extrabold leading-snug">{notif.msg}</p>
+            {notif.type === "listo" ? <BellRing className="w-5 h-5 shrink-0" /> : <CheckCircle2 className="w-5 h-5 shrink-0" />}
+            {notif.msg}
             <button
               onClick={() => setNotif(null)}
               aria-label="Cerrar aviso"
-              className="ml-1 shrink-0 cursor-pointer rounded-full p-1 transition-colors hover:bg-ink/10"
+              className="ml-1 cursor-pointer opacity-60 transition-opacity hover:opacity-100"
             >
-              <X className="w-4 h-4" />
+              ✕
             </button>
           </div>
         </div>
       )}
 
+      {/* ticket */}
       <div className="animate-ticket relative mx-auto w-full max-w-lg px-4">
-        {/* ============ EL TICKET ============ */}
         <article className="overflow-hidden rounded-2xl border-2 border-line bg-cream shadow-[0_24px_60px_-24px_rgba(127,29,29,0.45)]">
-          <header className="stripes-red relative px-6 py-4 text-center text-cream">
-            <Logo className="mx-auto h-10 w-10 drop-shadow" />
-            <h1 className="mt-1 font-display text-xl uppercase tracking-wider">
-              Ticket de turno
+          <header className="stripes-red relative px-6 py-5 text-center text-cream">
+            <Logo className="mx-auto h-12 w-12 drop-shadow" />
+            <h1 className="mt-1 font-display text-2xl uppercase tracking-wider">
+              {paid ? "¡Pedido en marcha!" : "¡Ticket generado!"}
             </h1>
+            <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-brand-yellow">
+              Pollos Joel · gracias por tu preferencia
+            </p>
           </header>
 
-          {/* número de turno + apellido */}
-          <div className="px-6 pt-5 text-center">
-            <p className="text-[11px] font-extrabold uppercase tracking-[0.3em] text-ink-soft">
+          {/* número de turno */}
+          <div className="px-6 pt-6 text-center">
+            <p className="text-xs font-extrabold uppercase tracking-[0.28em] text-ink-soft">
               Tu turno es
             </p>
-            <p className="font-display text-[5.2rem] leading-none text-brand-red tabular-nums drop-shadow-[0_5px_0_rgba(127,29,29,0.18)]">
+            <p className="font-display text-7xl leading-tight text-brand-red tabular-nums drop-shadow-[0_4px_0_rgba(127,29,29,0.18)]">
               {turnText}
             </p>
-            <p className="mt-1 font-display text-3xl uppercase tracking-[0.18em] text-ink">
+            <p className="mt-1 font-display text-2xl uppercase tracking-[0.3em] text-ink">
               EL {order.customer_name || "CLIENTE"}
             </p>
-
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-soft">
-                <ServiceIcon className="w-4 h-4" />
-                {SERVICE_LABELS[order.service_type]}
-                {order.service_type === "mesa" && order.table_number
-                  ? ` · Mesa ${order.table_number}`
-                  : ""}
-              </span>
-              <span className="rounded-full bg-paper px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-soft">
-                Orden #{pad4(order.order_number)}
-              </span>
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
               {cancelled ? (
                 <span className="flex items-center gap-1.5 rounded-full bg-[#fee2e2] px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-brand-red">
                   <Ban className="w-4 h-4" /> Pedido anulado
@@ -352,45 +349,50 @@ export default function SuccessPage() {
                 <span className="flex items-center gap-1.5 rounded-full bg-cobre-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-cobre">
                   <Clock3 className="w-4 h-4 animate-pulse" /> Pago QR por verificar
                 </span>
-              ) : paid ? (
-                <span className="flex items-center gap-1.5 rounded-full bg-leaf-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-leaf">
-                  <CheckCircle2 className="w-4 h-4" /> Pago verificado en caja
+              ) : unpaid ? (
+                <span className="flex items-center gap-1.5 rounded-full bg-cobre-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-cobre">
+                  <Clock3 className="w-4 h-4 animate-pulse" /> Pagás en Caja
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 rounded-full bg-cobre-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-cobre">
-                  <Clock3 className="w-4 h-4" /> Pagás en caja al retirar
+                <span className="flex items-center gap-1.5 rounded-full bg-leaf-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-leaf">
+                  <CheckCircle2 className="w-4 h-4" /> Pago verificado
                 </span>
               )}
+              <span className="flex items-center gap-1.5 rounded-full bg-paper px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-ink-soft">
+                <ServiceIcon className="w-4 h-4" />
+                {SERVICE_LABELS[order.service_type]}
+                {order.service_type === "mesa" && order.table_number ? ` · Mesa ${order.table_number}` : ""}
+              </span>
             </div>
+            <p className="mt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-ink-soft">
+              Orden #{pad4(order.order_number)} · {when}
+            </p>
           </div>
 
-          {/* ============ pago pendiente: QR para pagar ============ */}
-          {!cancelled && verifying && (
-            <div className="mx-6 mt-6 rounded-xl border-2 border-dashed border-brand-yellow-deep bg-brand-yellow/25 p-5 text-center">
-              <p className="flex items-center justify-center gap-2 font-display text-lg uppercase tracking-wide text-ink">
-                <QrCode className="w-5 h-5 text-brand-red" /> Pagá ahora con tu app bancaria
+          {/* QR de pago (antes de verificar) */}
+          {!paid && !cancelled && (
+            <div className="mx-6 mt-5 rounded-xl border-2 border-dashed border-cobre bg-cobre-soft p-5 text-center">
+              <p className="flex items-center justify-center gap-2 font-display text-lg uppercase tracking-wide text-cobre">
+                <QrCode className="w-5 h-5" />
+                {verifying ? "Pagá este QR con tu app bancaria" : "Este es tu comprobante de pedido"}
               </p>
               <div className="mt-3 flex justify-center">
-                <OrderQR value={payPayload(order)} size={170} label={`Monto exacto: ${fmtBs(order.total_amount)}`} />
+                <OrderQR value={payPayload(order)} size={180} label={`Monto: ${fmtBs(order.total_amount)}`} />
               </div>
-              <ol className="mx-auto mt-4 max-w-xs space-y-1.5 text-left text-sm font-bold text-ink">
-                <li><span className="mr-1.5 rounded bg-brand-red px-1.5 font-display text-brand-yellow">1</span> Escaneá este QR con tu app del banco.</li>
-                <li><span className="mr-1.5 rounded bg-brand-red px-1.5 font-display text-brand-yellow">2</span> Pagá {fmtBs(order.total_amount)} y guardá la captura.</li>
-                <li><span className="mr-1.5 rounded bg-brand-red px-1.5 font-display text-brand-yellow">3</span> Mostrá la captura en Caja: apenas la validen, tu pedido entra a cocina.</li>
+              <ol className="mx-auto mt-4 max-w-xs space-y-1.5 text-left text-xs font-bold text-ink">
+                <li className="flex gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-red font-display text-[11px] text-brand-yellow">1</span>
+                  {verifying ? "Escaneá y pagá desde tu app del banco." : "Guardá tu número de turno."}
+                </li>
+                <li className="flex gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-red font-display text-[11px] text-brand-yellow">2</span>
+                  Mostrá el comprobante al cajero.
+                </li>
+                <li className="flex gap-2">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-red font-display text-[11px] text-brand-yellow">3</span>
+                  Caja lo verifica y tu pedido entra a cocina.
+                </li>
               </ol>
-              <p className="mt-3 flex items-center justify-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-cobre">
-                <Loader2 className="w-3.5 h-3.5 animate-spin" /> Esperando validación de caja…
-              </p>
-            </div>
-          )}
-
-          {!cancelled && !verifying && !paid && (
-            <div className="mx-6 mt-6 rounded-xl border-2 border-dashed border-cobre bg-cobre-soft p-4 text-center">
-              <p className="text-sm font-bold text-cobre">
-                Pagá en Caja cuando te llamemos:{" "}
-                <strong className="font-display">{fmtTurn(order.turn_number)} EL {order.customer_name || "CLIENTE"}</strong>
-                {order.payment_method === "card" ? " · con tarjeta" : " · en efectivo"}.
-              </p>
             </div>
           )}
 
@@ -438,14 +440,14 @@ export default function SuccessPage() {
             </div>
           )}
 
-          {/* detalle */}
+          {/* detalle con muescas */}
           <div className="relative mt-6 border-y-2 border-dashed border-line py-4">
             <span className="ticket-notch -left-3 -top-3" />
             <span className="ticket-notch -right-3 -top-3" />
             <span className="ticket-notch -bottom-3 -left-3" />
             <span className="ticket-notch -bottom-3 -right-3" />
             <ul className="divide-y divide-dashed divide-line px-6">
-              {(order.items || []).map((it, i) => (
+              {order.items.map((it, i) => (
                 <li key={i} className="flex items-baseline justify-between gap-3 py-2">
                   <span className="text-sm font-bold">
                     <span className="mr-1.5 rounded bg-brand-red px-1.5 py-0.5 font-display text-xs text-brand-yellow">
@@ -465,7 +467,7 @@ export default function SuccessPage() {
             </div>
           </div>
 
-          {/* ============ QR comprobante (tras validar el pago) ============ */}
+          {/* QR comprobante (tras validar el pago) */}
           {paid && !cancelled && (
             <div className="mx-6 mt-5 rounded-xl border-2 border-leaf bg-leaf-soft p-5 text-center">
               <p className="flex items-center justify-center gap-2 font-display text-lg uppercase tracking-wide text-leaf">
@@ -482,9 +484,7 @@ export default function SuccessPage() {
           )}
 
           {order.notes && (
-            <p className="px-6 pt-4 text-sm font-semibold italic text-ink-soft">
-              Nota: “{order.notes}”
-            </p>
+            <p className="px-6 pt-4 text-sm font-semibold italic text-ink-soft">Nota: “{order.notes}”</p>
           )}
 
           <p className="px-6 py-5 text-center text-xs font-bold uppercase tracking-[0.18em] text-ink-soft">
@@ -495,22 +495,79 @@ export default function SuccessPage() {
 
         {/* acciones */}
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link
-            to="/"
-            className="btn-chunky btn-chunky-dark flex w-full items-center justify-center gap-2 rounded-xl bg-ink px-6 py-3.5 font-display text-lg uppercase tracking-wider text-brand-yellow sm:w-auto"
+          <button
+            onClick={handleExit}
+            aria-disabled={hasPending}
+            className={`btn-chunky btn-chunky-dark flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-display text-lg uppercase tracking-wider sm:w-auto ${
+              hasPending ? "bg-[#3d2b1d] text-[#d6b98c]" : "bg-ink text-brand-yellow"
+            } ${exitShake ? "animate-shake" : ""}`}
           >
-            <LogOut className="w-5 h-5" /> Salir
-          </Link>
+            {hasPending ? <Ban className="w-5 h-5" /> : <LogOut className="w-5 h-5" />}
+            Salir
+          </button>
           <Link
-            to={`/menu?service=${order.service_type}${
-              order.table_number ? `&table=${order.table_number}` : ""
-            }`}
+            to={`/menu?service=${order.service_type}${order.table_number ? `&table=${order.table_number}` : ""}`}
             className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-brand-red px-6 py-3 font-display text-lg uppercase tracking-wider text-brand-red transition-all hover:-translate-y-0.5 hover:bg-brand-red hover:text-cream sm:w-auto"
           >
             <RotateCcw className="w-5 h-5" /> Otro pedido
           </Link>
         </div>
+        {hasPending && (
+          <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs font-extrabold uppercase tracking-[0.16em] text-cobre">
+            <Lock className="w-3.5 h-3.5" />
+            Salir se habilita cuando tu pago esté verificado en Caja
+          </p>
+        )}
       </div>
+
+      {/* ============ guardia de salida: transacción pendiente ============ */}
+      {exitModal && (
+        <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+          <div className="absolute inset-0 bg-ink/65" onClick={() => setExitModal(false)} />
+          <div
+            role="alertdialog"
+            aria-label="Transacción pendiente"
+            className="animate-rise relative w-full max-w-sm overflow-hidden rounded-xl border-2 border-brand-red-deep bg-cream shadow-2xl"
+          >
+            <div className="stripes-red h-2.5" />
+            <div className="p-6 text-center">
+              <span className="animate-pop mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-brand-red text-brand-yellow shadow-[0_4px_0_#7f1d1d]">
+                <Ban className="w-7 h-7" />
+              </span>
+              <h3 className="mt-3 font-display text-2xl uppercase tracking-wide text-ink">
+                Transacción pendiente
+              </h3>
+              <p className="mt-2 text-sm font-semibold leading-relaxed text-ink-soft">
+                {verifying ? (
+                  <>
+                    Tu pago QR de{" "}
+                    <strong className="text-brand-red">{fmtBs(order.total_amount)}</strong>{" "}
+                    todavía no fue verificado por Caja. Mostrá tu comprobante al
+                    cajero: apenas lo confirme, tu pedido entra a cocina.
+                  </>
+                ) : (
+                  <>
+                    Tu pedido de{" "}
+                    <strong className="text-brand-red">{fmtBs(order.total_amount)}</strong>{" "}
+                    se paga en Caja. Hasta que no esté pagado, tu ticket{" "}
+                    <strong>{fmtTurn(order.turn_number)}</strong> sigue activo.
+                  </>
+                )}
+              </p>
+              <p className="mt-3 rounded-lg bg-cobre-soft px-3 py-2 text-xs font-bold text-cobre">
+                Si ya pagaste, esperá unos segundos: esta pantalla se actualiza
+                sola y el botón Salir se habilita.
+              </p>
+              <button
+                onClick={() => setExitModal(false)}
+                className="btn-chunky mt-5 w-full cursor-pointer rounded-lg bg-brand-red py-3 font-display text-base uppercase tracking-wider text-cream"
+              >
+                Entendido, espero mi turno
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

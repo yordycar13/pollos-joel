@@ -13,8 +13,7 @@ import { useApp } from "../context/AppContext";
 import { fmtBs } from "../lib/utils";
 
 export default function Cart() {
-  const { cartItems, cartCount, cartTotal, incItem, decItem, removeItem } =
-    useApp();
+  const { cartItems, cartCount, cartTotal, incItem, decItem, removeItem } = useApp();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -49,13 +48,13 @@ export default function Cart() {
       >
         <button
           onClick={() => setOpen(true)}
-          className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 rounded-xl border-2 border-brand-red-deep bg-brand-red px-5 py-3.5 text-cream shadow-[0_6px_0_#7f1d1d,0_18px_36px_-12px_rgba(127,29,29,0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#7f1d1d] cursor-pointer"
+          className="mx-auto flex w-full max-w-xl cursor-pointer items-center justify-between gap-3 rounded-xl border-2 border-brand-red-deep bg-brand-red px-5 py-3.5 text-cream shadow-[0_6px_0_#7f1d1d,0_18px_36px_-12px_rgba(127,29,29,0.6)] transition-transform hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_2px_0_#7f1d1d]"
         >
           <span className="relative flex items-center gap-3">
             <ShoppingBasket className="w-6 h-6 text-brand-yellow" />
             <span
               key={cartCount}
-              className="animate-bump absolute -top-2.5 -left-2.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-yellow px-1 font-display text-sm text-ink shadow"
+              className="animate-bump absolute -left-2.5 -top-2.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-brand-yellow px-1 font-display text-sm text-ink shadow"
             >
               {cartCount}
             </span>
@@ -64,9 +63,7 @@ export default function Cart() {
             </span>
           </span>
           <span className="flex items-center gap-2">
-            <span className="font-display text-xl text-brand-yellow">
-              {fmtBs(cartTotal)}
-            </span>
+            <span className="font-display text-xl text-brand-yellow">{fmtBs(cartTotal)}</span>
             <ArrowRight className="w-5 h-5" />
           </span>
         </button>
@@ -79,10 +76,7 @@ export default function Cart() {
         }`}
         aria-hidden={!open}
       >
-        <div
-          className="absolute inset-0 bg-ink/65"
-          onClick={() => setOpen(false)}
-        />
+        <div className="absolute inset-0 bg-ink/65" onClick={() => setOpen(false)} />
         <aside
           className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-2xl transition-transform duration-300 ease-out ${
             open ? "translate-x-0" : "translate-x-full"
@@ -90,7 +84,6 @@ export default function Cart() {
           role="dialog"
           aria-label="Tu pedido"
         >
-          {/* cabecera */}
           <header className="stripes-red relative px-5 py-4 text-cream">
             <div className="flex items-center justify-between">
               <h2 className="flex items-center gap-2.5 font-display text-2xl uppercase tracking-wider">
@@ -100,7 +93,7 @@ export default function Cart() {
               <button
                 onClick={() => setOpen(false)}
                 aria-label="Cerrar carrito"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-red-deep/60 transition-colors hover:bg-brand-red-deep cursor-pointer"
+                className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-brand-red-deep/60 transition-colors hover:bg-brand-red-deep"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -110,7 +103,6 @@ export default function Cart() {
             </p>
           </header>
 
-          {/* items */}
           <div className="flex-1 overflow-y-auto px-5 py-4">
             {cartItems.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center gap-3 text-center">
@@ -139,25 +131,21 @@ export default function Cart() {
                       <p className="truncate font-display text-sm uppercase tracking-wide">
                         {product.name}
                       </p>
-                      <p className="text-xs font-bold text-ink-soft">
-                        {fmtBs(product.price)} c/u
-                      </p>
+                      <p className="text-xs font-bold text-ink-soft">{fmtBs(product.price)} c/u</p>
                       <div className="mt-1.5 flex items-center gap-2">
                         <div className="flex items-center rounded-full border border-line bg-paper">
                           <button
                             onClick={() => decItem(product.id)}
                             aria-label="Restar uno"
-                            className="flex h-7 w-7 items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow rounded-full cursor-pointer"
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-brand-red transition-colors hover:bg-brand-yellow"
                           >
                             <Minus className="w-3.5 h-3.5" strokeWidth={3} />
                           </button>
-                          <span className="w-6 text-center text-sm font-extrabold">
-                            {qty}
-                          </span>
+                          <span className="w-6 text-center text-sm font-extrabold">{qty}</span>
                           <button
                             onClick={() => incItem(product.id)}
                             aria-label="Sumar uno"
-                            className="flex h-7 w-7 items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow rounded-full cursor-pointer"
+                            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-brand-red transition-colors hover:bg-brand-yellow"
                           >
                             <Plus className="w-3.5 h-3.5" strokeWidth={3} />
                           </button>
@@ -165,7 +153,7 @@ export default function Cart() {
                         <button
                           onClick={() => removeItem(product.id)}
                           aria-label={`Quitar ${product.name}`}
-                          className="ml-auto flex h-7 w-7 items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-brand-red hover:text-cream cursor-pointer"
+                          className="ml-auto flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-ink-soft transition-colors hover:bg-brand-red hover:text-cream"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -180,7 +168,6 @@ export default function Cart() {
             )}
           </div>
 
-          {/* pie */}
           <footer className="border-t-2 border-dashed border-line bg-cream px-5 py-4">
             <div className="mb-3 flex items-end justify-between">
               <span className="text-sm font-bold uppercase tracking-wider text-ink-soft">
@@ -193,13 +180,12 @@ export default function Cart() {
             <button
               onClick={goCheckout}
               disabled={cartItems.length === 0}
-              className="btn-chunky flex w-full items-center justify-center gap-2 rounded-xl bg-brand-red py-3.5 font-display text-lg uppercase tracking-wider text-cream disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+              className="btn-chunky flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-red py-3.5 font-display text-lg uppercase tracking-wider text-cream disabled:cursor-not-allowed disabled:opacity-40"
             >
               Ir a pagar <ArrowRight className="w-5 h-5" />
             </button>
             <p className="mt-2.5 text-center text-[11px] font-semibold text-ink-soft">
-              Pre-pago: tu pedido entra directo a cocina. También podés pagar al
-              recibir.
+              Pagás con QR y mostrás el comprobante en Caja. Ahí entra tu comanda a cocina.
             </p>
           </footer>
         </aside>

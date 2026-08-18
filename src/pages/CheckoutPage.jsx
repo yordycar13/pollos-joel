@@ -94,9 +94,7 @@ export default function CheckoutPage() {
         })),
       });
       clearCart();
-      navigate(`/success?order=${encodeURIComponent(order.id)}`, {
-        replace: true,
-      });
+      navigate(`/success?order=${encodeURIComponent(order.id)}`, { replace: true });
     } catch (err) {
       console.error(err);
       toast("err", "No pudimos registrar tu pedido. Probá de nuevo.");
@@ -117,7 +115,6 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-paper pb-24">
-      {/* header */}
       <header className="bg-brand-red text-cream shadow-[0_4px_0_#7f1d1d]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
           <Link
@@ -318,9 +315,7 @@ export default function CheckoutPage() {
                     </span>
                   )}
                   <Clock3 className={`w-6 h-6 ${timing === "postpaid" ? "text-brand-yellow" : "text-brand-red"}`} />
-                  <p className="mt-2 font-display text-lg uppercase tracking-wide">
-                    Post-pago
-                  </p>
+                  <p className="mt-2 font-display text-lg uppercase tracking-wide">Post-pago</p>
                   <p className={`text-xs font-semibold ${timing === "postpaid" ? "text-cream/85" : "text-ink-soft"}`}>
                     Pagás en Caja al recoger o recibir tu pedido.
                   </p>
@@ -360,9 +355,7 @@ export default function CheckoutPage() {
                       }`}
                     >
                       <Icon className="w-6 h-6" />
-                      <span className="text-xs font-extrabold uppercase tracking-wider">
-                        {label}
-                      </span>
+                      <span className="text-xs font-extrabold uppercase tracking-wider">{label}</span>
                     </button>
                   ))}
                 </div>
@@ -372,7 +365,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={placing}
-              className="btn-chunky flex w-full items-center justify-center gap-2.5 rounded-xl bg-brand-red py-4 font-display text-xl uppercase tracking-wider text-cream disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+              className="btn-chunky flex w-full cursor-pointer items-center justify-center gap-2.5 rounded-xl bg-brand-red py-4 font-display text-xl uppercase tracking-wider text-cream disabled:cursor-not-allowed disabled:opacity-60"
             >
               {placing ? (
                 <>
@@ -411,9 +404,7 @@ export default function CheckoutPage() {
                 ))}
               </ul>
               <div className="flex items-end justify-between border-t-2 border-dashed border-line px-5 py-4">
-                <span className="text-sm font-extrabold uppercase tracking-wider text-ink-soft">
-                  Total
-                </span>
+                <span className="text-sm font-extrabold uppercase tracking-wider text-ink-soft">Total</span>
                 <span className="font-display text-3xl text-brand-red">{fmtBs(cartTotal)}</span>
               </div>
               <div className="halftone-red border-t border-line bg-brand-yellow/30 px-5 py-3">

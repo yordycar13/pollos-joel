@@ -1,11 +1,7 @@
 // Cinta marquesina estilo pollería de barrio. Se pausa al pasar el mouse.
 export default function Ticker({ items, className = "" }) {
   const chunk = (key, hidden) => (
-    <div
-      key={key}
-      aria-hidden={hidden}
-      className="flex shrink-0 items-center"
-    >
+    <div key={key} aria-hidden={hidden} className="flex shrink-0 items-center">
       {items.map((item, i) => (
         <span key={i} className="flex items-center">
           <span className="px-5 font-display text-sm sm:text-base uppercase tracking-[0.14em] whitespace-nowrap">

@@ -64,8 +64,6 @@ export function resetDemoData() {
   localStorage.removeItem(LS.seq);
 }
 
-const delay = () => wait(160);
-
 // ---------------- turno del día (T-001, T-002, ...) ----------------
 const dayKey = () => {
   const d = new Date();
@@ -104,7 +102,7 @@ export async function fetchMenu() {
     if (prods.error) throw prods.error;
     return { categories: cats.data, products: prods.data };
   }
-  await delay();
+  await wait();
   return {
     categories: CATEGORIES_SEED.slice().sort((a, b) => a.display_order - b.display_order),
     products: localProducts(),
@@ -124,9 +122,7 @@ export async function updateProduct(id, patch) {
     return data;
   }
   await wait(120);
-  const products = localProducts().map((p) =>
-    p.id === id ? { ...p, ...patch } : p
-  );
+  const products = localProducts().map((p) => (p.id === id ? { ...p, ...patch } : p));
   writeLS(LS.products, products);
   return products.find((p) => p.id === id);
 }
@@ -136,10 +132,9 @@ export async function uploadProductImage(file) {
   const db = getSupabase();
   if (db) {
     const path = `products/${Date.now()}-${file.name.replace(/\s+/g, "-")}`;
-    const { error } = await db.storage.from("product-images").upload(path, file, {
-      upsert: false,
-      contentType: file.type,
-    });
+    const { error } = await db.storage
+      .from("product-images")
+      .upload(path, file, { upsert: false, contentType: file.type });
     if (error) throw error;
     const { data } = db.storage.from("product-images").getPublicUrl(path);
     return data.publicUrl;
@@ -172,6 +167,7 @@ export async function createOrder({
 
   const db = getSupabase();
   const turn_number = await nextTurnNumber(db);
+
   if (db) {
     const { data: order, error } = await db
       .from("orders")
@@ -252,7 +248,7 @@ export async function fetchOrders() {
     const { data, error } = await db
       .from("orders")
       .select("*, items:order_items(*, product:products(name, image_url))")
-      .order("order_number", { ascending: false });
+      .order("created_at", { ascending: false });
     if (error) throw error;
     return data;
   }
@@ -260,7 +256,7 @@ export async function fetchOrders() {
   return readLS(LS.orders, []);
 }
 
-// Caja confirma el pago de un pedido post-pago -> pasa directo a cocina.
+// Caja verifica el pago (QR o efectivo/tarjeta) -> la comanda pasa a cocina.
 export async function confirmPayment(orderId) {
   const db = getSupabase();
   if (db) {
@@ -275,9 +271,7 @@ export async function confirmPayment(orderId) {
   }
   await wait(200);
   const orders = readLS(LS.orders, []).map((o) =>
-    o.id === orderId
-      ? { ...o, payment_status: "paid", kitchen_status: "preparing" }
-      : o
+    o.id === orderId ? { ...o, payment_status: "paid", kitchen_status: "preparing" } : o
   );
   writeLS(LS.orders, orders);
   return orders.find((o) => o.id === orderId);

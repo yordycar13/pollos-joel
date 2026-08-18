@@ -46,7 +46,7 @@ export default function ProductCard({
       } ${
         blocked
           ? "border-line opacity-90"
-          : "border-line hover:border-brand-red hover:-translate-y-1.5 hover:shadow-[0_14px_30px_-12px_rgba(127,29,29,0.45)]"
+          : "border-line hover:-translate-y-1.5 hover:border-brand-red hover:shadow-[0_14px_30px_-12px_rgba(127,29,29,0.45)]"
       }`}
     >
       {/* imagen */}
@@ -62,13 +62,13 @@ export default function ProductCard({
         <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
 
         {product.is_special && (
-          <span className="absolute top-3 left-3 flex items-center gap-1 rounded-md bg-brand-red px-2 py-1 font-display text-[11px] uppercase tracking-[0.12em] text-brand-yellow shadow-[0_3px_0_#7f1d1d]">
+          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-md bg-brand-red px-2 py-1 font-display text-[11px] uppercase tracking-[0.12em] text-brand-yellow shadow-[0_3px_0_#7f1d1d]">
             <Star className="w-3 h-3 fill-current" /> Especial
           </span>
         )}
 
         {product.requires_chicken_purchase && (
-          <span className="absolute top-3 right-3 flex items-center gap-1 rounded-md bg-ink/80 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-yellow">
+          <span className="absolute right-3 top-3 flex items-center gap-1 rounded-md bg-ink/80 px-2 py-1 text-[10px] font-extrabold uppercase tracking-wide text-brand-yellow">
             <Lock className="w-3 h-3" /> Requiere pollo
           </span>
         )}
@@ -87,13 +87,11 @@ export default function ProductCard({
 
       {/* contenido */}
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-lg uppercase leading-tight tracking-wide text-ink">
-            {product.name}
-          </h3>
-        </div>
+        <h3 className="font-display text-lg uppercase leading-tight tracking-wide text-ink">
+          {product.name}
+        </h3>
 
-        <p className="text-sm text-ink-soft leading-snug">{product.description}</p>
+        <p className="text-sm leading-snug text-ink-soft">{product.description}</p>
 
         {product.includes && (
           <p className="flex items-start gap-1.5 text-xs font-semibold text-leaf">
@@ -118,11 +116,11 @@ export default function ProductCard({
               onClick={handleAdd}
               disabled={blocked && !product.requires_chicken_purchase}
               aria-label={`Agregar ${product.name}`}
-              className={`flex h-11 w-11 items-center justify-center rounded-full transition-all duration-150 cursor-pointer ${
+              className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full transition-all duration-150 ${
                 justAdded ? "animate-ring" : ""
               } ${
                 blocked && !product.requires_chicken_purchase
-                  ? "bg-line text-ink-soft cursor-not-allowed"
+                  ? "cursor-not-allowed bg-line text-ink-soft"
                   : "bg-brand-yellow text-brand-red shadow-[0_3px_0_#ca8a04] hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#ca8a04]"
               }`}
             >
@@ -133,20 +131,20 @@ export default function ProductCard({
               <button
                 onClick={() => onDec(product.id)}
                 aria-label={`Quitar un ${product.name}`}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-red text-brand-yellow transition-transform hover:scale-110 active:scale-90 cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-brand-red text-brand-yellow transition-transform hover:scale-110 active:scale-90"
               >
                 <Minus className="w-4 h-4" strokeWidth={3} />
               </button>
               <span
                 key={qty}
-                className="w-7 text-center font-display text-lg text-ink animate-pop"
+                className="animate-pop w-7 text-center font-display text-lg text-ink"
               >
                 {qty}
               </span>
               <button
                 onClick={handleAdd}
                 aria-label={`Agregar otro ${product.name}`}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-red text-brand-yellow transition-transform hover:scale-110 active:scale-90 cursor-pointer"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-brand-red text-brand-yellow transition-transform hover:scale-110 active:scale-90"
               >
                 <Plus className="w-4 h-4" strokeWidth={3} />
               </button>

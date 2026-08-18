@@ -28,9 +28,3 @@ pnpm-debug.log*
 .vscode/
 .idea/
 *.swp
-*.swo
-Thumbs.db
-
-# Misc
-coverage/
-*.local

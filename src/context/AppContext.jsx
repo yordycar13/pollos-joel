@@ -8,12 +8,13 @@ import {
   useState,
 } from "react";
 import { fetchMenu, updateProduct } from "../lib/supabase";
-import { CHICKEN_CATEGORY_IDS } from "../lib/seed";
 import { uid } from "../lib/utils";
 
-const CART_KEY = "pj_cart_v1";
-
 const AppCtx = createContext(null);
+export const useApp = () => useContext(AppCtx);
+
+const CART_KEY = "pj_cart_v1";
+const CHICKEN_CATEGORIES = ["c-broaster", "c-spiedo"];
 
 export function AppProvider({ children }) {
   const [categories, setCategories] = useState([]);
@@ -21,9 +22,10 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
 
-  const [rawCart, setRawCart] = useState(() => {
+  const [cartItems, setCartItems] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+      const raw = localStorage.getItem(CART_KEY);
+      return raw ? JSON.parse(raw) : [];
     } catch {
       return [];
     }
@@ -31,189 +33,185 @@ export function AppProvider({ children }) {
 
   const [toasts, setToasts] = useState([]);
   const [ruleAlert, setRuleAlert] = useState(null);
-  const timers = useRef({});
+  const toastTimers = useRef({});
 
-  useEffect(() => {
-    let alive = true;
-    fetchMenu()
-      .then(({ categories: c, products: p }) => {
-        if (!alive) return;
-        setCategories(c);
-        setProducts(p);
-        setLoading(false);
-      })
-      .catch((e) => {
-        console.error(e);
-        if (!alive) return;
-        setLoadError("No pudimos cargar el menú. Revisá tu conexión.");
-        setLoading(false);
-      });
-    return () => {
-      alive = false;
-    };
+  // ---- carga del catálogo ----
+  const load = useCallback(async () => {
+    setLoading(true);
+    setLoadError(null);
+    try {
+      const { categories: cats, products: prods } = await fetchMenu();
+      setCategories(cats);
+      setProducts(prods);
+    } catch (e) {
+      console.error(e);
+      setLoadError("No pudimos cargar el menú. Revisá tu conexión.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  // ---- persistencia del carrito (solo ids + cantidades) ----
   useEffect(() => {
     try {
-      localStorage.setItem(CART_KEY, JSON.stringify(rawCart));
-    } catch {}
-  }, [rawCart]);
+      localStorage.setItem(
+        CART_KEY,
+        JSON.stringify(cartItems.map(({ product, qty }) => ({ id: product.id, qty })))
+      );
+    } catch {
+      /* sin espacio: se ignora */
+    }
+  }, [cartItems]);
 
-  // ---------- toasts ----------
+  // ---- toasts ----
   const toast = useCallback((type, msg) => {
     const id = uid();
-    setToasts((t) => [...t.slice(-3), { id, type, msg }]);
-    timers.current[id] = setTimeout(() => {
-      setToasts((t) => t.filter((x) => x.id !== id));
-    }, 2800);
+    setToasts((ts) => [...ts.slice(-2), { id, type, msg }]);
+    toastTimers.current[id] = setTimeout(() => {
+      setToasts((ts) => ts.filter((t) => t.id !== id));
+      delete toastTimers.current[id];
+    }, 3800);
   }, []);
 
-  // ---------- alerta de regla de negocio ----------
+  useEffect(
+    () => () => Object.values(toastTimers.current).forEach(clearTimeout),
+    []
+  );
+
+  // ---- alertas de reglas de negocio ----
   const showRuleAlert = useCallback((title, msg) => {
     setRuleAlert({ id: uid(), title, msg });
   }, []);
   const closeRuleAlert = useCallback(() => setRuleAlert(null), []);
 
-  // ---------- carrito ----------
+  // ---- carrito ----
   const hasChicken = useMemo(
     () =>
-      rawCart.some(({ id, qty }) => {
-        const p = products.find((x) => x.id === id);
-        return p && qty > 0 && CHICKEN_CATEGORY_IDS.includes(p.category_id);
-      }),
-    [rawCart, products]
+      cartItems.some(({ product }) =>
+        CHICKEN_CATEGORIES.includes(product.category_id)
+      ),
+    [cartItems]
   );
 
   const addToCart = useCallback(
     (product) => {
-      if (!product) return false;
-      if (product.price <= 0) {
-        toast("warn", `${product.name}: precio aún no definido por el admin.`);
-        return false;
-      }
+      // Regla: las porciones extra requieren un pollo en el carrito
       if (product.requires_chicken_purchase && !hasChicken) {
         showRuleAlert(
-          "Las porciones extra acompañan a un pollo",
-          `Para agregar "${product.name}" primero necesitás al menos un producto de Pollos a la Broaster o Pollos al Spiedo en tu pedido.`
+          "Primero elegí tu pollo",
+          "Las porciones extra (arroz, papa, plátano) solo se pueden sumar si tu pedido ya lleva un Pollo a la Broaster o al Spiedo."
         );
         return false;
       }
-      setRawCart((cart) => {
-        const found = cart.find((i) => i.id === product.id);
-        if (found)
-          return cart.map((i) =>
-            i.id === product.id ? { ...i, qty: i.qty + 1 } : i
+      setCartItems((items) => {
+        const found = items.find((it) => it.product.id === product.id);
+        if (found) {
+          return items.map((it) =>
+            it.product.id === product.id ? { ...it, qty: it.qty + 1 } : it
           );
-        return [...cart, { id: product.id, qty: 1 }];
+        }
+        return [...items, { product, qty: 1 }];
       });
-      toast("ok", `${product.name} agregado al pedido`);
       return true;
     },
-    [hasChicken, showRuleAlert, toast]
+    [hasChicken, showRuleAlert]
   );
 
   const incItem = useCallback((productId) => {
-    setRawCart((cart) =>
-      cart.map((i) => (i.id === productId ? { ...i, qty: i.qty + 1 } : i))
+    setCartItems((items) =>
+      items.map((it) =>
+        it.product.id === productId ? { ...it, qty: it.qty + 1 } : it
+      )
     );
   }, []);
 
   const decItem = useCallback((productId) => {
-    setRawCart((cart) =>
-      cart
-        .map((i) => (i.id === productId ? { ...i, qty: i.qty - 1 } : i))
-        .filter((i) => i.qty > 0)
+    setCartItems((items) =>
+      items
+        .map((it) =>
+          it.product.id === productId ? { ...it, qty: it.qty - 1 } : it
+        )
+        .filter((it) => it.qty > 0)
     );
   }, []);
 
-  const removeItem = useCallback(
-    (productId) => {
-      const p = products.find((x) => x.id === productId);
-      setRawCart((cart) => cart.filter((i) => i.id !== productId));
-      // Si al quitar el último pollo quedan extras huérfanos, se retiran.
-      const remaining = rawCart.filter((i) => i.id !== productId);
-      const stillChicken = remaining.some(({ id, qty }) => {
-        const prod = products.find((x) => x.id === id);
-        return prod && qty > 0 && CHICKEN_CATEGORY_IDS.includes(prod.category_id);
-      });
-      const removingChicken =
-        p && CHICKEN_CATEGORY_IDS.includes(p.category_id) && !stillChicken;
-      if (removingChicken) {
-        setRawCart((cart) =>
-          cart.filter((i) => {
-            const prod = products.find((x) => x.id === i.id);
-            return !(prod && prod.requires_chicken_purchase);
-          })
-        );
-        toast("warn", "Quitamos las porciones extra: quedaron sin pollo.");
-      }
-    },
-    [products, rawCart, toast]
-  );
+  const removeItem = useCallback((productId) => {
+    setCartItems((items) => items.filter((it) => it.product.id !== productId));
+  }, []);
 
-  const clearCart = useCallback(() => setRawCart([]), []);
-
-  const cartItems = useMemo(
-    () =>
-      rawCart
-        .map(({ id, qty }) => {
-          const product = products.find((p) => p.id === id);
-          return product ? { product, qty } : null;
-        })
-        .filter(Boolean),
-    [rawCart, products]
-  );
+  const clearCart = useCallback(() => setCartItems([]), []);
 
   const cartCount = useMemo(
-    () => cartItems.reduce((s, i) => s + i.qty, 0),
+    () => cartItems.reduce((s, it) => s + it.qty, 0),
     [cartItems]
   );
   const cartTotal = useMemo(
-    () => cartItems.reduce((s, i) => s + i.product.price * i.qty, 0),
+    () => cartItems.reduce((s, it) => s + it.qty * it.product.price, 0),
     [cartItems]
   );
 
-  // ---------- admin: patch de producto (persiste en Supabase/local) ----------
-  const applyProductPatch = useCallback(
-    async (id, patch) => {
-      setProducts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)));
-      try {
-        await updateProduct(id, patch);
-      } catch (e) {
-        console.error(e);
-        toast("err", "No se pudo guardar el cambio.");
-      }
-    },
-    [toast]
+  // ---- admin: aplicar parche local tras updateProduct ----
+  const patchProduct = useCallback(async (id, patch) => {
+    const updated = await updateProduct(id, patch);
+    setProducts((ps) => ps.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+    setCartItems((items) =>
+      items.map((it) =>
+        it.product.id === id ? { ...it, product: { ...it.product, ...patch } } : it
+      )
+    );
+    return updated;
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      categories,
+      products,
+      loading,
+      loadError,
+      reload: load,
+      cartItems,
+      cartCount,
+      cartTotal,
+      hasChicken,
+      addToCart,
+      incItem,
+      decItem,
+      removeItem,
+      clearCart,
+      toasts,
+      toast,
+      ruleAlert,
+      showRuleAlert,
+      closeRuleAlert,
+      patchProduct,
+    }),
+    [
+      categories,
+      products,
+      loading,
+      loadError,
+      load,
+      cartItems,
+      cartCount,
+      cartTotal,
+      hasChicken,
+      addToCart,
+      incItem,
+      decItem,
+      removeItem,
+      clearCart,
+      toasts,
+      toast,
+      ruleAlert,
+      showRuleAlert,
+      closeRuleAlert,
+      patchProduct,
+    ]
   );
 
-  const value = {
-    categories,
-    products,
-    loading,
-    loadError,
-    cartItems,
-    cartCount,
-    cartTotal,
-    hasChicken,
-    addToCart,
-    incItem,
-    decItem,
-    removeItem,
-    clearCart,
-    toasts,
-    toast,
-    ruleAlert,
-    showRuleAlert,
-    closeRuleAlert,
-    applyProductPatch,
-  };
-
   return <AppCtx.Provider value={value}>{children}</AppCtx.Provider>;
-}
-
-export function useApp() {
-  const ctx = useContext(AppCtx);
-  if (!ctx) throw new Error("useApp debe usarse dentro de AppProvider");
-  return ctx;
 }

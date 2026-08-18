@@ -31,25 +31,19 @@ export const PAYMENT_METHOD_LABELS = {
 };
 
 export const KITCHEN_LABELS = {
-  pending: "Esperando caja",
+  pending: "En caja",
   preparing: "En cocina",
   ready: "Listo",
   delivered: "Entregado",
   cancelled: "Anulado",
 };
 
-export const PAYMENT_STATUS_LABELS = {
-  unpaid: "Pago pendiente en caja",
-  verifying: "QR por verificar en caja",
-  paid: "Pago verificado",
-};
-
-export const fmtTurn = (n) =>
-  `T-${String(n || 0).padStart(3, "0")}`;
-
 export const KITCHEN_FLOW = ["pending", "preparing", "ready", "delivered"];
 
 export const pad4 = (n) => String(n).padStart(4, "0");
+
+// Turno del día: T-001, T-002, ...
+export const fmtTurn = (n) => `T-${String(n || 0).padStart(3, "0")}`;
 
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&

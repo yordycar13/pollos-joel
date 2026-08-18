@@ -23,10 +23,10 @@ export default function CategoryFilter({ categories, active, onChange, counts })
       <button
         onClick={() => onChange(id)}
         aria-pressed={selected}
-        className={`group flex shrink-0 items-center gap-2 rounded-full border-2 px-4 py-2 font-bold text-sm transition-all duration-200 cursor-pointer ${
+        className={`group flex shrink-0 cursor-pointer items-center gap-2 rounded-full border-2 px-4 py-2 text-sm font-bold transition-all duration-200 ${
           selected
-            ? "bg-brand-red border-brand-red-deep text-brand-yellow -rotate-1 shadow-[0_4px_0_#7f1d1d] translate-y-0"
-            : "bg-cream border-line text-ink hover:border-brand-red hover:-translate-y-0.5"
+            ? "-rotate-1 border-brand-red-deep bg-brand-red text-brand-yellow shadow-[0_4px_0_#7f1d1d]"
+            : "border-line bg-cream text-ink hover:-translate-y-0.5 hover:border-brand-red"
         }`}
       >
         <Icon
@@ -49,16 +49,10 @@ export default function CategoryFilter({ categories, active, onChange, counts })
   };
 
   return (
-    <div className="flex gap-2.5 overflow-x-auto scrollbar-hide pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
+    <div className="scrollbar-hide -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
       <Pill id="all" name="Todo el menú" isAll count={counts?.all} />
       {categories.map((c) => (
-        <Pill
-          key={c.id}
-          id={c.id}
-          name={c.name}
-          icon={c.icon}
-          count={counts?.[c.id]}
-        />
+        <Pill key={c.id} id={c.id} name={c.name} icon={c.icon} count={counts?.[c.id]} />
       ))}
     </div>
   );

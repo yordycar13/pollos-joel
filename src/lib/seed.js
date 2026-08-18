@@ -1,60 +1,64 @@
-// Catálogo inicial de Pollos Joel.
-// En producción estas filas viven en Supabase (ver supabase/migration.sql).
-// Pato al Spiedo  -> SOLO domingos.
-// Lechón al Horno -> SOLO jueves (is_special).
-// Porciones extra -> requires_chicken_purchase = true.
+// Catálogo inicial de Pollos Joel (modo demo).
+// En modo live estos datos viven en Supabase (supabase/migration.sql).
 
-const IMG = {
-  broaster: "https://image.qwenlm.ai/generated-images/d9beadcf-c2ee-4458-9d8f-3310888b5340/_result.png",
-  spiedo: "https://image.qwenlm.ai/generated-images/916cd30c-e949-44f1-8799-a62b6fd1e473/_result.png",
-  pato: "https://image.qwenlm.ai/generated-images/f33bbddc-03be-4c78-bfb8-f988c70a447f/_result.png",
-  lechon: "https://image.qwenlm.ai/generated-images/2d289a36-0918-47c3-b000-47ef105ba0ae/_result.png",
-  arroz: "https://image.qwenlm.ai/generated-images/219b71e0-4af6-4e13-9a12-7a1788d1a01d/_result.png",
-  papa: "https://image.qwenlm.ai/generated-images/fe8bde46-60d3-41e9-83bb-32222c06e3ec/_result.png",
-  platano: "https://image.qwenlm.ai/generated-images/bfa901b5-7ad7-417d-b6e2-911d03b56aae/_result.png",
-  refresco: "https://image.qwenlm.ai/generated-images/ea6dfbe2-abc0-487f-b6e6-2789f8bd30ad/_result.png",
-  limonada: "https://image.qwenlm.ai/generated-images/a95a802b-4d8b-49d4-bf72-dde1897c30e5/_result.png",
-};
+const IMG_BROASTER =
+  "https://image.qwenlm.ai/generated-images/f6e414e8-48b5-44cf-b356-03245954387b/_result.png";
+const IMG_SPIEDO =
+  "https://image.qwenlm.ai/generated-images/f6e414e8-48b5-44cf-b356-03245954387b/_result.png";
+const IMG_PATO =
+  "https://image.qwenlm.ai/generated-images/16f40e54-b8f9-4bca-96ba-2a30f6ce1939/_result.png";
+const IMG_LECHON =
+  "https://image.qwenlm.ai/generated-images/6a8f528e-c3c7-4749-9433-18114f20f14d/_result.png";
+const IMG_ARROZ =
+  "https://image.qwenlm.ai/generated-images/67276b1b-46c8-47f8-815b-a2e4c5610382/_result.png";
+const IMG_PAPA =
+  "https://image.qwenlm.ai/generated-images/924a97a9-0f02-4c90-b051-b352c84883b9/_result.png";
+const IMG_PLATANO =
+  "https://image.qwenlm.ai/generated-images/14b17669-5143-4d8a-9853-9d0d5d913b23/_result.png";
+const IMG_REFRESCO =
+  "https://image.qwenlm.ai/generated-images/c6e9129e-0821-472e-a99c-ba360000b094/_result.png";
+const IMG_LIMONADA =
+  "https://image.qwenlm.ai/generated-images/8c758b8b-f939-4e8f-994a-c956d834c996/_result.png";
 
 export const CATEGORIES_SEED = [
   {
     id: "c-broaster",
     name: "Pollos a la Broaster",
-    description: "Crocantes, jugosos y fritos al momento en nuestra broastera de fierro.",
+    description: "Crocantes por fuera, jugosos por dentro. Recién salidos de la broastera.",
     display_order: 1,
-    icon: "flame",
+    icon: "drumstick",
   },
   {
     id: "c-spiedo",
     name: "Pollos al Spiedo",
-    description: "Giran lento frente al fuego hasta quedar dorados y llenos de sabor.",
+    description: "Dorados frente al fuego, con ese ahumado que solo da el spiedo.",
     display_order: 2,
-    icon: "drumstick",
+    icon: "flame",
   },
   {
     id: "c-especiales",
     name: "Especiales de la Casa",
-    description: "Solo algunos días de la semana. Cuando los ves, no los dejes pasar.",
+    description: "Salen según el día: mirá el calendario y no te los pierdas.",
     display_order: 3,
     icon: "crown",
   },
   {
     id: "c-extras",
-    name: "Porciones Extras",
-    description: "Más arroz, más papa, más plátano. Acompañan a tu pollo.",
+    name: "Porciones Extra",
+    description: "Para completar tu pollo. Se suman si tu pedido ya lleva pollo.",
     display_order: 4,
     icon: "serving",
   },
   {
     id: "c-bebidas",
     name: "Bebidas",
-    description: "Bien frías, para bajar el crocante.",
+    description: "Bien heladas para acompañar.",
     display_order: 5,
     icon: "cup",
   },
 ];
 
-const alldays = () => ({
+const ALL_DAYS = {
   available_monday: true,
   available_tuesday: true,
   available_wednesday: true,
@@ -62,199 +66,123 @@ const alldays = () => ({
   available_friday: true,
   available_saturday: true,
   available_sunday: true,
-});
-
-const onlySunday = () => ({ ...alldays(), available_monday: false, available_tuesday: false, available_wednesday: false, available_thursday: false, available_friday: false, available_saturday: false });
-const onlyThursday = () => ({ ...alldays(), available_monday: false, available_tuesday: false, available_wednesday: false, available_friday: false, available_saturday: false, available_sunday: false });
+};
+const NO_DAYS = {
+  available_monday: false,
+  available_tuesday: false,
+  available_wednesday: false,
+  available_thursday: false,
+  available_friday: false,
+  available_saturday: false,
+  available_sunday: false,
+};
 
 export const PRODUCTS_SEED = [
-  // ---- Pollos a la Broaster ----
+  // ---- Broaster ----
   {
-    id: "p-bro-14",
-    category_id: "c-broaster",
-    name: "1/4 Pollo Broaster",
-    description: "Pieza crocante recién salida de la broastera, con ese dorado que cruje.",
-    price: 35.0,
-    is_available: true,
-    image_url: IMG.broaster,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-bro-14", category_id: "c-broaster", name: "1/4 Pollo Broaster",
+    description: "Pieza crocante recién salida de la broastera.", price: 35,
+    is_available: true, image_url: IMG_BROASTER, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa y plátano.",
   },
   {
-    id: "p-bro-12",
-    category_id: "c-broaster",
-    name: "1/2 Pollo Broaster",
-    description: "La mitad exacta para un hambre seria. Piel crocante, carne jugosa.",
-    price: 65.0,
-    is_available: true,
-    image_url: IMG.broaster,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-bro-12", category_id: "c-broaster", name: "1/2 Pollo Broaster",
+    description: "La mitad exacta para un hambre seria.", price: 65,
+    is_available: true, image_url: IMG_BROASTER, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa y plátano.",
   },
   {
-    id: "p-bro-ent",
-    category_id: "c-broaster",
-    name: "Pollo Entero Broaster",
-    description: "El pollo completo para compartir en familia. Sale con todo.",
-    price: 120.0,
-    is_available: true,
-    image_url: IMG.broaster,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-bro-ent", category_id: "c-broaster", name: "Pollo Entero Broaster",
+    description: "El pollo completo para compartir en familia.", price: 120,
+    is_available: true, image_url: IMG_BROASTER, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa, plátano y ensalada fresca.",
   },
   {
-    id: "p-bro-alitas",
-    category_id: "c-broaster",
-    name: "Alitas Broaster x6",
-    description: "Seis alitas doradas con nuestras salsas de la casa.",
-    price: 42.0,
-    is_available: true,
-    image_url: IMG.broaster,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-bro-alitas", category_id: "c-broaster", name: "Alitas Broaster x6",
+    description: "Seis alitas doradas con nuestras salsas.", price: 42,
+    is_available: true, image_url: IMG_BROASTER, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye papas fritas y dos salsas.",
   },
-  // ---- Pollos al Spiedo ----
+  // ---- Spiedo ----
   {
-    id: "p-spi-14",
-    category_id: "c-spiedo",
-    name: "1/4 Pollo al Spiedo",
-    description: "Dorado frente al fuego, con ese ahumado que solo da el spiedo.",
-    price: 30.0,
-    is_available: true,
-    image_url: IMG.spiedo,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-spi-14", category_id: "c-spiedo", name: "1/4 Pollo al Spiedo",
+    description: "Dorado frente al fuego, con ese ahumado del spiedo.", price: 30,
+    is_available: true, image_url: IMG_SPIEDO, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa y plátano.",
   },
   {
-    id: "p-spi-12",
-    category_id: "c-spiedo",
-    name: "1/2 Pollo al Spiedo",
-    description: "Media vuelta al fuego: piel brillante y carne que se deshace.",
-    price: 58.0,
-    is_available: true,
-    image_url: IMG.spiedo,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-spi-12", category_id: "c-spiedo", name: "1/2 Pollo al Spiedo",
+    description: "Media vuelta al fuego: piel brillante.", price: 58,
+    is_available: true, image_url: IMG_SPIEDO, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa y plátano.",
   },
   {
-    id: "p-spi-ent",
-    category_id: "c-spiedo",
-    name: "Pollo Entero al Spiedo",
-    description: "El clásico de la casa, entero y girando hasta tu mesa.",
-    price: 110.0,
-    is_available: true,
-    image_url: IMG.spiedo,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-spi-ent", category_id: "c-spiedo", name: "Pollo Entero al Spiedo",
+    description: "El clásico de la casa, entero y girando.", price: 110,
+    is_available: true, image_url: IMG_SPIEDO, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa, plátano y ensalada fresca.",
   },
-  // ---- Especiales de la Casa ----
+  // ---- Especiales ----
   {
-    id: "p-pato",
-    category_id: "c-especiales",
-    name: "Pato al Spiedo",
-    description: "Piel lacada y crocante, carne tierna. Solo los domingos, hasta agotar.",
-    price: 150.0,
-    is_available: true,
-    image_url: IMG.pato,
-    ...onlySunday(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    // SOLO domingos
+    id: "p-pato", category_id: "c-especiales", name: "Pato al Spiedo",
+    description: "Piel lacada y crocante. Solo los domingos, hasta agotar.", price: 150,
+    is_available: true, image_url: IMG_PATO,
+    ...NO_DAYS, available_sunday: true,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Incluye arroz, papa y ensalada. Entero para 3-4 personas.",
   },
   {
-    id: "p-lechon",
-    category_id: "c-especiales",
-    name: "Lechón al Horno",
-    description: "Cuerito crocante y carne jugosa, horneado desde la madrugada. Solo jueves.",
-    price: 85.0,
-    is_available: true,
-    image_url: IMG.lechon,
-    ...onlyThursday(),
-    requires_chicken_purchase: false,
-    is_special: true,
+    // SOLO jueves + especial de la casa
+    id: "p-lechon", category_id: "c-especiales", name: "Lechón al Horno",
+    description: "Cuerito crocante horneado desde la madrugada. Solo jueves.", price: 85,
+    is_available: true, image_url: IMG_LECHON,
+    ...NO_DAYS, available_thursday: true,
+    requires_chicken_purchase: false, is_special: true,
     includes: "Incluye papa, choclo y llajua de la casa.",
   },
-  // ---- Porciones Extras (requieren pollo en el pedido) ----
+  // ---- Extras (requieren pollo en el pedido) ----
   {
-    id: "p-arroz",
-    category_id: "c-extras",
-    name: "Arroz Extra",
-    description: "Una porción generosa de arroz graneado para no pelear por el último grano.",
-    price: 8.0,
-    is_available: true,
-    image_url: IMG.arroz,
-    ...alldays(),
-    requires_chicken_purchase: true,
-    is_special: false,
+    id: "p-arroz", category_id: "c-extras", name: "Arroz Extra",
+    description: "Porción generosa de arroz graneado.", price: 8,
+    is_available: true, image_url: IMG_ARROZ, ...ALL_DAYS,
+    requires_chicken_purchase: true, is_special: false,
     includes: "Porción individual extra.",
   },
   {
-    id: "p-papa",
-    category_id: "c-extras",
-    name: "Papa Extra",
-    description: "Papas doradas con sal de la casa. Nunca son suficientes.",
-    price: 10.0,
-    is_available: true,
-    image_url: IMG.papa,
-    ...alldays(),
-    requires_chicken_purchase: true,
-    is_special: false,
+    id: "p-papa", category_id: "c-extras", name: "Papa Extra",
+    description: "Papas doradas con sal de la casa.", price: 10,
+    is_available: true, image_url: IMG_PAPA, ...ALL_DAYS,
+    requires_chicken_purchase: true, is_special: false,
     includes: "Porción individual extra.",
   },
   {
-    id: "p-platano",
-    category_id: "c-extras",
-    name: "Plátano Extra",
-    description: "Plátano frito caramelizado, el toque dulce del combo.",
-    price: 8.0,
-    is_available: true,
-    image_url: IMG.platano,
-    ...alldays(),
-    requires_chicken_purchase: true,
-    is_special: false,
+    id: "p-platano", category_id: "c-extras", name: "Plátano Extra",
+    description: "Plátano frito caramelizado.", price: 8,
+    is_available: true, image_url: IMG_PLATANO, ...ALL_DAYS,
+    requires_chicken_purchase: true, is_special: false,
     includes: "Porción individual extra.",
   },
   // ---- Bebidas ----
   {
-    id: "p-refresco",
-    category_id: "c-bebidas",
-    name: "Refresco 1.5L",
-    description: "Bien helado, directo de la conservadora.",
-    price: 15.0,
-    is_available: true,
-    image_url: IMG.refresco,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-refresco", category_id: "c-bebidas", name: "Refresco 1.5L",
+    description: "Bien helado, directo de la conservadora.", price: 15,
+    is_available: true, image_url: IMG_REFRESCO, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Botella de 1.5 litros.",
   },
   {
-    id: "p-limonada",
-    category_id: "c-bebidas",
-    name: "Limonada de la Casa 1L",
-    description: "Exprimida al momento, con hierbabuena. Refresca hasta el último bocado.",
-    price: 12.0,
-    is_available: true,
-    image_url: IMG.limonada,
-    ...alldays(),
-    requires_chicken_purchase: false,
-    is_special: false,
+    id: "p-limonada", category_id: "c-bebidas", name: "Limonada de la Casa 1L",
+    description: "Exprimida al momento, con hierbabuena.", price: 12,
+    is_available: true, image_url: IMG_LIMONADA, ...ALL_DAYS,
+    requires_chicken_purchase: false, is_special: false,
     includes: "Jarra de 1 litro.",
   },
 ];
-
-export const CHICKEN_CATEGORY_IDS = ["c-broaster", "c-spiedo"];

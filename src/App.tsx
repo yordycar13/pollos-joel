@@ -7,12 +7,7 @@ import {
   Navigate,
   useLocation,
 } from "react-router-dom";
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  Lock,
-} from "lucide-react";
+import { CheckCircle2, AlertTriangle, XCircle, Lock } from "lucide-react";
 import { AppProvider, useApp } from "./context/AppContext";
 import Launcher from "./pages/Launcher";
 import MenuPage from "./pages/MenuPage";
@@ -66,10 +61,7 @@ function RuleAlertHost() {
   if (!ruleAlert) return null;
   return (
     <div className="fixed inset-0 z-[85] flex items-end justify-center p-4 sm:items-center">
-      <div
-        className="absolute inset-0 bg-ink/50"
-        onClick={closeRuleAlert}
-      />
+      <div className="absolute inset-0 bg-ink/50" onClick={closeRuleAlert} />
       <div
         key={ruleAlert.id}
         role="alertdialog"
@@ -93,7 +85,7 @@ function RuleAlertHost() {
           </div>
           <button
             onClick={closeRuleAlert}
-            className="btn-chunky mt-4 w-full rounded-lg bg-brand-red py-2.5 font-display text-base uppercase tracking-wider text-cream cursor-pointer"
+            className="btn-chunky mt-4 w-full cursor-pointer rounded-lg bg-brand-red py-2.5 font-display text-base uppercase tracking-wider text-cream"
           >
             Entendido
           </button>

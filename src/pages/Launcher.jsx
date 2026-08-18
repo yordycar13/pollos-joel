@@ -1,6 +1,17 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { QrCode, ShoppingBag, Bike, Minus, Plus, ArrowRight, Clock, MapPin, Phone } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import {
+  QrCode,
+  ShoppingBag,
+  Bike,
+  Minus,
+  Plus,
+  ArrowRight,
+  Clock,
+  MapPin,
+  Phone,
+  KeyRound,
+} from "lucide-react";
 import Logo from "../components/Logo";
 import Ticker from "../components/Ticker";
 import Reveal from "../components/Reveal";
@@ -21,9 +32,15 @@ function RotatingStamp() {
       {/* anillo de texto girando en sentido horario */}
       <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slow">
         <defs>
-          <path id="circlePath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
+          <path
+            id="circlePath"
+            d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"
+          />
         </defs>
-        <text className="fill-brand-yellow font-display" style={{ fontSize: "10.5px", letterSpacing: "2.6px" }}>
+        <text
+          className="fill-brand-yellow font-display"
+          style={{ fontSize: "10.5px", letterSpacing: "2.6px" }}
+        >
           <textPath href="#circlePath">
             POLLOS JOEL · BROASTER · SPIEDO · DESDE EL FUEGO ·
           </textPath>
@@ -31,7 +48,7 @@ function RotatingStamp() {
       </svg>
       {/* logo.jpg fijo en el centro */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <Logo className="h-20 w-20 sm:h-24 sm:w-24 border-4 border-brand-yellow shadow-[0_6px_0_#7f1d1d]" />
+        <Logo className="h-20 w-20 border-4 border-brand-yellow shadow-[0_6px_0_#7f1d1d] sm:h-24 sm:w-24" />
       </div>
     </div>
   );
@@ -44,8 +61,7 @@ export default function Launcher() {
   const isThursday = todayIdx() === 3;
   const isSunday = todayIdx() === 6;
 
-  const open = (service, extra = "") =>
-    navigate(`/menu?service=${service}${extra}`);
+  const open = (service, extra = "") => navigate(`/menu?service=${service}${extra}`);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -58,16 +74,16 @@ export default function Launcher() {
 
           <div className="relative z-10 flex flex-col items-center text-center">
             <RotatingStamp />
-            <p className="mt-6 font-bold uppercase tracking-[0.42em] text-brand-yellow text-xs sm:text-sm">
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.42em] text-brand-yellow sm:text-sm">
               El sabor que gira
             </p>
-            <h1 className="font-display text-[clamp(3.2rem,9vw,6.5rem)] leading-[0.95] uppercase tracking-wide">
+            <h1 className="font-display text-[clamp(3.2rem,9vw,6.5rem)] uppercase leading-[0.95] tracking-wide">
               Pollos
               <span className="block text-brand-yellow drop-shadow-[0_5px_0_#7f1d1d]">
                 Joel
               </span>
             </h1>
-            <p className="mt-5 max-w-sm text-base sm:text-lg font-semibold text-cream/90">
+            <p className="mt-5 max-w-sm text-base font-semibold text-cream/90 sm:text-lg">
               Broaster crocante y spiedo dorado, directo del fuego a tu mesa.
               Escaneá, pedí y listo.
             </p>
@@ -109,7 +125,7 @@ export default function Launcher() {
               <p className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.3em] text-brand-red">
                 <QrCode className="w-4 h-4" /> Pedí por QR
               </p>
-              <h2 className="mt-2 font-display text-4xl sm:text-5xl uppercase leading-tight text-ink">
+              <h2 className="mt-2 font-display text-4xl uppercase leading-tight text-ink sm:text-5xl">
                 ¿Cómo querés <span className="text-brand-red">pedir hoy</span>?
               </h2>
             </Reveal>
@@ -118,8 +134,8 @@ export default function Launcher() {
               {/* ---- Mesa ---- */}
               <Reveal delay={80}>
                 <div className="group relative rounded-xl border-2 border-line bg-cream p-5 transition-all duration-200 hover:border-brand-red hover:shadow-[0_12px_28px_-14px_rgba(127,29,29,0.5)]">
-                  <span className="ticket-notch -left-3 top-1/2 -translate-y-1/2 hidden sm:block" />
-                  <span className="ticket-notch -right-3 top-1/2 -translate-y-1/2 hidden sm:block" />
+                  <span className="ticket-notch -left-3 top-1/2 hidden -translate-y-1/2 sm:block" />
+                  <span className="ticket-notch -right-3 top-1/2 hidden -translate-y-1/2 sm:block" />
                   <div className="flex flex-wrap items-center gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand-red text-brand-yellow shadow-[0_4px_0_#7f1d1d]">
                       <QrCode className="w-7 h-7" />
@@ -135,27 +151,32 @@ export default function Launcher() {
                         <button
                           onClick={() => setTable((t) => Math.max(1, t - 1))}
                           aria-label="Mesa anterior"
-                          className="flex h-9 w-9 items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow cursor-pointer"
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow"
                         >
                           <Minus className="w-4 h-4" strokeWidth={3} />
                         </button>
                         <span className="w-14 text-center">
-                          <span className="block text-[10px] font-extrabold uppercase text-ink-soft leading-none">Mesa</span>
-                          <span key={table} className="animate-pop block font-display text-xl leading-tight">{table}</span>
+                          <span className="block text-[10px] font-extrabold uppercase leading-none text-ink-soft">
+                            Mesa
+                          </span>
+                          <span key={table} className="animate-pop block font-display text-xl leading-tight">
+                            {table}
+                          </span>
                         </span>
                         <button
-                          onClick={() => setTable((t) => Math.min(15, t + 1))}
+                          onClick={() => setTable((t) => Math.min(30, t + 1))}
                           aria-label="Mesa siguiente"
-                          className="flex h-9 w-9 items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow cursor-pointer"
+                          className="flex h-9 w-9 cursor-pointer items-center justify-center text-brand-red transition-colors hover:bg-brand-yellow"
                         >
                           <Plus className="w-4 h-4" strokeWidth={3} />
                         </button>
                       </div>
                       <button
                         onClick={() => open("mesa", `&table=${table}`)}
-                        className="btn-chunky flex items-center gap-1.5 rounded-lg bg-brand-red px-4 py-2.5 font-display text-sm uppercase tracking-wider text-cream cursor-pointer"
+                        className="btn-chunky flex cursor-pointer items-center gap-1.5 rounded-lg bg-brand-red px-4 py-2.5 font-display text-sm uppercase tracking-wider text-cream"
                       >
-                        Abrir menú <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                        Abrir menú{" "}
+                        <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
                       </button>
                     </div>
                   </div>
@@ -166,10 +187,10 @@ export default function Launcher() {
               <Reveal delay={160}>
                 <button
                   onClick={() => open("pickup")}
-                  className="group relative w-full rounded-xl border-2 border-line bg-cream p-5 text-left transition-all duration-200 hover:border-brand-red hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(127,29,29,0.5)] cursor-pointer"
+                  className="group relative w-full cursor-pointer rounded-xl border-2 border-line bg-cream p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-red hover:shadow-[0_12px_28px_-14px_rgba(127,29,29,0.5)]"
                 >
-                  <span className="ticket-notch -left-3 top-1/2 -translate-y-1/2 hidden sm:block" />
-                  <span className="ticket-notch -right-3 top-1/2 -translate-y-1/2 hidden sm:block" />
+                  <span className="ticket-notch -left-3 top-1/2 hidden -translate-y-1/2 sm:block" />
+                  <span className="ticket-notch -right-3 top-1/2 hidden -translate-y-1/2 sm:block" />
                   <div className="flex items-center gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand-yellow text-brand-red shadow-[0_4px_0_#ca8a04]">
                       <ShoppingBag className="w-7 h-7" />
@@ -189,10 +210,10 @@ export default function Launcher() {
               <Reveal delay={240}>
                 <button
                   onClick={() => open("delivery")}
-                  className="group relative w-full rounded-xl border-2 border-line bg-cream p-5 text-left transition-all duration-200 hover:border-brand-red hover:-translate-y-0.5 hover:shadow-[0_12px_28px_-14px_rgba(127,29,29,0.5)] cursor-pointer"
+                  className="group relative w-full cursor-pointer rounded-xl border-2 border-line bg-cream p-5 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-red hover:shadow-[0_12px_28px_-14px_rgba(127,29,29,0.5)]"
                 >
-                  <span className="ticket-notch -left-3 top-1/2 -translate-y-1/2 hidden sm:block" />
-                  <span className="ticket-notch -right-3 top-1/2 -translate-y-1/2 hidden sm:block" />
+                  <span className="ticket-notch -left-3 top-1/2 hidden -translate-y-1/2 sm:block" />
+                  <span className="ticket-notch -right-3 top-1/2 hidden -translate-y-1/2 sm:block" />
                   <div className="flex items-center gap-4">
                     <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-ink text-brand-yellow shadow-[0_4px_0_#14100b]">
                       <Bike className="w-7 h-7" />
@@ -213,6 +234,17 @@ export default function Launcher() {
               <p className="mt-7 text-center text-xs font-bold uppercase tracking-[0.22em] text-ink-soft">
                 Precios en Bolivianos · Pagás con QR, efectivo o tarjeta
               </p>
+              {/* acceso del equipo */}
+              <div className="mt-5 flex items-center justify-center">
+                <Link
+                  to="/admin/products"
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-cream/70 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-soft transition-all duration-200 hover:border-ink hover:bg-ink hover:text-brand-yellow"
+                >
+                  <KeyRound className="w-3 h-3 transition-transform duration-200 group-hover:-rotate-12" />
+                  ¿Sos del equipo? Panel Admin
+                  <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </Link>
+              </div>
             </Reveal>
           </div>
         </section>
