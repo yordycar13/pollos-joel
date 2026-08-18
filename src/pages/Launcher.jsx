@@ -18,7 +18,8 @@ const TICKER_ITEMS = [
 function RotatingStamp() {
   return (
     <div className="relative h-36 w-36 sm:h-44 sm:w-44">
-      <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slower">
+      {/* anillo de texto girando en sentido horario */}
+      <svg viewBox="0 0 100 100" className="h-full w-full animate-spin-slow">
         <defs>
           <path id="circlePath" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" />
         </defs>
@@ -28,8 +29,9 @@ function RotatingStamp() {
           </textPath>
         </text>
       </svg>
+      {/* logo.jpg fijo en el centro */}
       <div className="absolute inset-0 flex items-center justify-center">
-        <Logo className="h-16 w-16 animate-floaty" />
+        <Logo className="h-20 w-20 sm:h-24 sm:w-24 border-4 border-brand-yellow shadow-[0_6px_0_#7f1d1d]" />
       </div>
     </div>
   );
