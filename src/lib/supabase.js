@@ -112,14 +112,38 @@ export async function fetchMenu() {
 export async function updateProduct(id, patch) {
   const db = getSupabase();
   if (db) {
-    const { data, error } = await db
+    // No usamos .select().single() en el PATCH: con algunas políticas RLS
+    // Supabase puede aplicar la actualización pero devolver una representación
+    // vacía, lo que provoca el error "result contains 0 rows".
+    const { error: updateError } = await db
       .from("products")
       .update(patch)
+      .eq("id", id);
+    if (updateError) throw updateError;
+
+    // Verificamos por separado que el producto exista y que el cambio esté
+    // persistido. maybeSingle() no lanza error cuando no encuentra filas.
+    const { data: updated, error: readError } = await db
+      .from("products")
+      .select("*")
       .eq("id", id)
-      .select()
-      .single();
-    if (error) throw error;
-    return data;
+      .maybeSingle();
+    if (readError) throw readError;
+    if (!updated) {
+      throw new Error(`No se encontró el producto "${id}" después de actualizarlo.`);
+    }
+
+    const persisted = Object.entries(patch).every(([key, value]) => {
+      const current = updated[key];
+      if (value === null || value === undefined) return current == null;
+      if (typeof value === "number") return Number(current) === value;
+      return current === value;
+    });
+    if (!persisted) {
+      throw new Error(`Supabase no pudo guardar todos los cambios de "${id}".`);
+    }
+
+    return updated;
   }
   await wait(120);
   const products = localProducts().map((p) => (p.id === id ? { ...p, ...patch } : p));
