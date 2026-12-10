@@ -27,6 +27,7 @@ post-pago, y panel de administración para productos y cocina/caja.
 | `/menu?service=delivery`  | Menú desde link de WhatsApp / redes sociales            |
 | `/checkout`               | Datos de contacto + método y momento de pago (Pre/Post) |
 | `/success?order=ID`       | Ticket con número de orden y seguimiento de cocina      |
+| `/admin/login`           | Inicio de sesión y registro del equipo (Gmail + contraseña) |
 | `/admin/products`         | Fotos (Storage), precios y disponibilidad de productos  |
 | `/admin/orders`           | Caja confirma post-pagos · cocina avanza estados        |
 
@@ -66,6 +67,26 @@ emblema de respaldo y, como último recurso, un logo SVG propio.
    - Seed de categorías y productos (precios en `0`)
 2. Copiá `.env.example` a `.env.local` y pegá tus claves
    (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`).
+
+## Acceso al panel administrativo
+
+Las rutas `/admin/products` y `/admin/orders` están protegidas por
+`/admin/login`. El equipo puede registrarse con un correo `@gmail.com` y una
+contraseña de al menos 8 caracteres.
+
+- Con credenciales de Supabase configuradas, el registro y el inicio de
+  sesión usan **Supabase Auth** y conservan la sesión en el navegador.
+- Si el proyecto está en modo demo, las cuentas se validan localmente en el
+  navegador para permitir pruebas sin configurar el backend.
+
+En Supabase, habilita el proveedor **Email** en Authentication. Para producción
+se recomienda mantener la confirmación de correo activada. Una cuenta recién
+registrada deberá confirmar su dirección antes de iniciar sesión.
+
+> La pantalla de acceso y las rutas protegidas son la base de la seguridad del
+> panel. Antes de usar datos reales deben endurecerse también las políticas
+> RLS y limitar qué cuentas autenticadas pueden administrar el catálogo y los
+> pedidos.
 
 ## Correr localmente
 

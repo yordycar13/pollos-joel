@@ -14,6 +14,7 @@ import { useApp } from "../context/AppContext";
 import { uploadProductImage, resetDemoData, IS_LIVE } from "../lib/supabase";
 import { fmtBs, DAYS } from "../lib/utils";
 import Logo from "../components/Logo";
+import AdminLogoutButton from "../components/AdminLogoutButton";
 
 /* input de precio con debounce para no pelear con el tipeo */
 function PriceCell({ product, onCommit }) {
@@ -166,6 +167,7 @@ export default function AdminProducts() {
             >
               Pedidos
             </Link>
+            <AdminLogoutButton />
           </nav>
         </div>
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 pb-3 text-[11px] font-extrabold uppercase tracking-wider">
@@ -243,7 +245,7 @@ export default function AdminProducts() {
                       }`}
                     >
                       {/* foto + upload */}
-                      <div className="relative h-24 w-full overflow-hidden rounded-lg lg:h-[88px] lg:w-[110px]">
+                      <div className="relative h-24 w-full overflow-hidden rounded-lg lg:h-22 lg:w-27.5">
                         <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
                         {uploadingId === p.id && (
                           <div className="absolute inset-0 flex items-center justify-center bg-ink/70">

@@ -337,7 +337,7 @@ export default function MenuPage() {
           </div>
           <div className="flex items-center gap-4 text-xs font-extrabold uppercase tracking-wider">
             <Link
-              to="/admin/products"
+              to="/admin/login"
               className="rounded-lg border-2 border-paper/25 px-3.5 py-2 text-paper/80 transition-colors hover:border-brand-yellow hover:text-brand-yellow"
             >
               Panel Admin

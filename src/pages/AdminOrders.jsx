@@ -27,6 +27,7 @@ import {
   prefersReducedMotion,
 } from "../lib/utils";
 import Logo from "../components/Logo";
+import AdminLogoutButton from "../components/AdminLogoutButton";
 import { useApp } from "../context/AppContext";
 
 const FILTERS = [
@@ -197,6 +198,7 @@ export default function AdminOrders() {
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               Actualizar
             </button>
+            <AdminLogoutButton />
           </nav>
         </div>
       </header>

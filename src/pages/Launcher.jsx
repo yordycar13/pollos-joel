@@ -237,7 +237,7 @@ export default function Launcher() {
               {/* acceso del equipo */}
               <div className="mt-5 flex items-center justify-center">
                 <Link
-                  to="/admin/products"
+                  to="/admin/login"
                   className="group inline-flex items-center gap-1.5 rounded-full border border-line bg-cream/70 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-ink-soft transition-all duration-200 hover:border-ink hover:bg-ink hover:text-brand-yellow"
                 >
                   <KeyRound className="w-3 h-3 transition-transform duration-200 group-hover:-rotate-12" />
