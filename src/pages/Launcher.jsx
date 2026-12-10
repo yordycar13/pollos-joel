@@ -93,7 +93,7 @@ export default function Launcher() {
                 <Clock className="w-3.5 h-3.5" /> Mar–Dom · 11:00 – 22:00
               </span>
               <span className="flex items-center gap-1.5 rounded-full bg-brand-red-deep/70 px-3 py-1.5 text-brand-yellow">
-                <MapPin className="w-3.5 h-3.5" /> Av. del Sabor #214
+                <MapPin className="w-3.5 h-3.5" /> Direccion del Local #000
               </span>
               <span className="flex items-center gap-1.5 rounded-full bg-brand-red-deep/70 px-3 py-1.5 text-brand-yellow">
                 <Phone className="w-3.5 h-3.5" /> 712-34567

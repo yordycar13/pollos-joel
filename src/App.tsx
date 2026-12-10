@@ -28,7 +28,7 @@ function ToastHost() {
   const { toasts } = useApp();
   if (toasts.length === 0) return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-[90] flex flex-col items-center gap-2 px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-4 z-90 flex flex-col items-center gap-2 px-4">
       {toasts.map((t) => (
         <div
           key={t.id}
@@ -60,7 +60,7 @@ function RuleAlertHost() {
   const { ruleAlert, closeRuleAlert } = useApp();
   if (!ruleAlert) return null;
   return (
-    <div className="fixed inset-0 z-[85] flex items-end justify-center p-4 sm:items-center">
+    <div className="fixed inset-0 z-85 flex items-end justify-center p-4 sm:items-center">
       <div className="absolute inset-0 bg-ink/50" onClick={closeRuleAlert} />
       <div
         key={ruleAlert.id}

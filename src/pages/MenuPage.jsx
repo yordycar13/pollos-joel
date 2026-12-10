@@ -252,7 +252,7 @@ export default function MenuPage() {
                 key={i}
                 className="animate-pulse overflow-hidden rounded-xl border-2 border-line bg-cream"
               >
-                <div className="aspect-[4/3] bg-line" />
+                <div className="aspect-4/3 bg-line" />
                 <div className="space-y-2.5 p-4">
                   <div className="h-5 w-2/3 rounded bg-line" />
                   <div className="h-3.5 w-full rounded bg-line/70" />
@@ -332,7 +332,7 @@ export default function MenuPage() {
               Pollos Joel
             </p>
             <p className="text-sm font-semibold text-paper/70">
-              Av. del Sabor #214 · Mar–Dom 11:00–22:00 · WhatsApp 712-34567
+              Direccion del Local #000 · Mar–Dom 11:00–22:00 · WhatsApp 712-34567
             </p>
           </div>
           <div className="flex items-center gap-4 text-xs font-extrabold uppercase tracking-wider">

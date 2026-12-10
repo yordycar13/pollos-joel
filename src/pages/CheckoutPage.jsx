@@ -188,7 +188,7 @@ export default function CheckoutPage() {
                 </span>
                 {service === "pickup" && (
                   <span className="flex items-center gap-1.5 rounded-md bg-cobre-soft px-3 py-1.5 text-xs font-extrabold uppercase tracking-wider text-cobre">
-                    <MapPin className="w-3.5 h-3.5" /> Recogés en Av. del Sabor #214
+                    <MapPin className="w-3.5 h-3.5" /> Recogés en Direccion del Local #000
                   </span>
                 )}
               </div>

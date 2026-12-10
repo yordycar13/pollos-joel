@@ -28,3 +28,6 @@ pnpm-debug.log*
 .vscode/
 .idea/
 *.swp
+
+# Artefactos del entorno
+workspace.tar
